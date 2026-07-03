@@ -1,0 +1,308 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+:root {
+	--st-row-height: 26px;
+	--st-lane-width: 14px;
+	--st-lane-radius: 4px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+	color: var(--vscode-foreground);
+	background: var(--vscode-sideBar-background);
+}
+
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* Toolbar ------------------------------------------------------------------ */
+#toolbar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border));
+	background: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-sideBar-background));
+	flex: 0 0 auto;
+	min-height: 34px;
+}
+#toolbar .spacer { flex: 1 1 auto; }
+#repo-select {
+	background: var(--vscode-dropdown-background);
+	color: var(--vscode-dropdown-foreground);
+	border: 1px solid var(--vscode-dropdown-border);
+	border-radius: 3px;
+	padding: 2px 4px;
+	max-width: 180px;
+}
+#head-info {
+	font-size: 11px;
+	opacity: 0.85;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 220px;
+}
+#head-info .head-branch { font-weight: 600; opacity: 1; }
+button.tool {
+	background: var(--vscode-button-secondaryBackground, transparent);
+	color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+	border: 1px solid var(--vscode-button-border, transparent);
+	border-radius: 3px;
+	padding: 3px 9px;
+	cursor: pointer;
+	font-size: 12px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+button.tool:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
+.badge {
+	display: none;
+	min-width: 14px;
+	padding: 0 3px;
+	border-radius: 8px;
+	background: var(--vscode-badge-background);
+	color: var(--vscode-badge-foreground);
+	font-size: 10px;
+	line-height: 14px;
+	text-align: center;
+}
+.badge.visible { display: inline-block; }
+
+/* Body layout -------------------------------------------------------------- */
+#body { display: flex; flex: 1 1 auto; min-height: 0; }
+#sidebar {
+	width: 240px;
+	min-width: 140px;
+	max-width: 480px;
+	overflow-y: auto;
+	border-right: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border));
+	flex: 0 0 auto;
+	padding-bottom: 12px;
+}
+#center { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 0; }
+#graph-wrap { flex: 1 1 auto; overflow: auto; min-height: 60px; }
+#detail {
+	flex: 0 0 auto;
+	height: 240px;
+	min-height: 90px;
+	overflow: auto;
+	border-top: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border));
+	background: var(--vscode-editor-background);
+}
+.resizer { flex: 0 0 auto; background: transparent; }
+.resizer:not(.horizontal) { width: 4px; cursor: col-resize; margin-left: -2px; }
+.resizer.horizontal { height: 4px; cursor: row-resize; margin-top: -2px; }
+.resizer:hover { background: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder)); }
+
+/* Sidebar ------------------------------------------------------------------ */
+.tree-section { margin-top: 4px; }
+.tree-header {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 8px;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-weight: 700;
+	opacity: 0.75;
+	cursor: pointer;
+	user-select: none;
+}
+.tree-header .twisty { width: 12px; display: inline-block; text-align: center; transition: transform .1s; }
+.tree-section.collapsed .tree-header .twisty { transform: rotate(-90deg); }
+.tree-section.collapsed .tree-children { display: none; }
+.tree-header .count { margin-left: auto; opacity: 0.6; font-weight: 500; }
+.tree-item {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 8px 2px 22px;
+	font-size: 12px;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tree-item:hover { background: var(--vscode-list-hoverBackground); }
+.tree-item.current { background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); font-weight: 600; }
+.tree-item .ico { flex: 0 0 auto; opacity: 0.8; }
+.tree-item .label { overflow: hidden; text-overflow: ellipsis; }
+.tree-item .track { margin-left: auto; font-size: 10px; opacity: 0.7; }
+.tree-remote-group { padding: 2px 8px 2px 18px; font-size: 11px; opacity: 0.8; font-weight: 600; }
+.tree-remote-group + .tree-item, .remote-branch { padding-left: 34px; }
+
+/* Graph -------------------------------------------------------------------- */
+#graph { position: relative; }
+.grow-msg { padding: 20px; opacity: 0.7; font-size: 12px; text-align: center; }
+table.graph-table { border-collapse: collapse; width: 100%; }
+table.graph-table td { padding: 0; }
+.graph-row {
+	height: var(--st-row-height);
+	cursor: pointer;
+	border-bottom: 1px solid transparent;
+}
+.graph-row:hover { background: var(--vscode-list-hoverBackground); }
+.graph-row.selected { background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+.cell-graph { width: 1%; white-space: nowrap; vertical-align: middle; }
+.cell-graph svg { display: block; }
+.cell-subject {
+	padding: 0 8px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	max-width: 0;
+	width: 100%;
+}
+.cell-author, .cell-date {
+	padding: 0 10px;
+	white-space: nowrap;
+	font-size: 11px;
+	opacity: 0.75;
+	vertical-align: middle;
+	width: 1%;
+}
+.cell-hash {
+	padding: 0 8px;
+	font-family: var(--vscode-editor-font-family, monospace);
+	font-size: 11px;
+	opacity: 0.6;
+	white-space: nowrap;
+	width: 1%;
+}
+.ref-chip {
+	display: inline-block;
+	font-size: 10px;
+	line-height: 15px;
+	padding: 0 6px;
+	margin-right: 4px;
+	border-radius: 8px;
+	border: 1px solid transparent;
+	vertical-align: middle;
+	max-width: 160px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.ref-chip.head { background: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d); color: #1a1a1a; font-weight: 700; }
+.ref-chip.branch { background: var(--vscode-terminal-ansiGreen, #4ec94e); color: #10240f; }
+.ref-chip.remote { background: var(--vscode-terminal-ansiBlue, #4e8cc9); color: #06121f; }
+.ref-chip.tag { background: var(--vscode-terminal-ansiYellow, #d7ba7d); color: #241f0f; }
+
+/* Working copy row (top of graph) ----------------------------------------- */
+.wc-row .cell-subject { font-style: italic; opacity: 0.9; }
+.wc-badge {
+	display: inline-block;
+	background: var(--vscode-badge-background);
+	color: var(--vscode-badge-foreground);
+	border-radius: 8px;
+	font-size: 10px;
+	padding: 0 6px;
+	margin-left: 6px;
+}
+
+/* Detail panel ------------------------------------------------------------- */
+.detail-empty { padding: 16px; opacity: 0.6; font-size: 12px; }
+.commit-meta { padding: 10px 12px; border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border)); }
+.commit-meta .subject { font-size: 13px; font-weight: 600; margin-bottom: 6px; white-space: pre-wrap; }
+.commit-meta .kv { font-size: 11px; opacity: 0.85; line-height: 1.6; }
+.commit-meta .kv code { font-family: var(--vscode-editor-font-family, monospace); }
+.file-list { padding: 4px 0; }
+.file-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 2px 12px;
+	font-size: 12px;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.file-item:hover { background: var(--vscode-list-hoverBackground); }
+.file-item .stat {
+	flex: 0 0 auto;
+	width: 14px;
+	text-align: center;
+	font-weight: 700;
+	font-family: var(--vscode-editor-font-family, monospace);
+}
+.stat.M { color: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d); }
+.stat.A, .stat.U { color: var(--vscode-gitDecoration-addedResourceForeground, #4ec94e); }
+.stat.D { color: var(--vscode-gitDecoration-deletedResourceForeground, #c74e4e); }
+.stat.R, .stat.C, .stat.T { color: var(--vscode-gitDecoration-renamedResourceForeground, #4e8cc9); }
+.file-item .path { overflow: hidden; text-overflow: ellipsis; }
+.file-item .dir { opacity: 0.6; }
+.file-actions { margin-left: auto; display: none; gap: 6px; }
+.file-item:hover .file-actions { display: flex; }
+.file-actions a { opacity: 0.8; text-decoration: none; color: var(--vscode-textLink-foreground); }
+.file-actions a:hover { opacity: 1; text-decoration: underline; }
+
+/* Working copy detail ------------------------------------------------------ */
+.wc-section-title {
+	display: flex;
+	align-items: center;
+	padding: 6px 12px 2px;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	font-weight: 700;
+	opacity: 0.75;
+}
+.wc-section-title .act { margin-left: auto; font-size: 11px; text-transform: none; }
+.wc-section-title .act a { color: var(--vscode-textLink-foreground); cursor: pointer; margin-left: 8px; text-transform: none; letter-spacing: 0; }
+.commit-box { padding: 8px 12px; border-top: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border)); }
+.commit-box textarea {
+	width: 100%;
+	min-height: 48px;
+	resize: vertical;
+	background: var(--vscode-input-background);
+	color: var(--vscode-input-foreground);
+	border: 1px solid var(--vscode-input-border, transparent);
+	border-radius: 3px;
+	padding: 6px;
+	font-family: var(--vscode-font-family);
+	font-size: 12px;
+}
+.commit-box .row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.commit-box button {
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+	border: none;
+	border-radius: 3px;
+	padding: 4px 12px;
+	cursor: pointer;
+	font-size: 12px;
+}
+.commit-box button.secondary { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
+.commit-box button:hover { background: var(--vscode-button-hoverBackground); }
+.commit-box label { font-size: 11px; opacity: 0.85; display: inline-flex; align-items: center; gap: 4px; }
+
+/* Context menu ------------------------------------------------------------- */
+#context-menu {
+	position: fixed;
+	z-index: 1000;
+	min-width: 160px;
+	background: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+	color: var(--vscode-menu-foreground, var(--vscode-foreground));
+	border: 1px solid var(--vscode-menu-border, var(--vscode-editorWidget-border));
+	border-radius: 4px;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+	padding: 4px 0;
+	display: none;
+}
+#context-menu.open { display: block; }
+#context-menu .mi { padding: 4px 14px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+#context-menu .mi:hover { background: var(--vscode-menu-selectionBackground); color: var(--vscode-menu-selectionForeground); }
+#context-menu .sep { height: 1px; margin: 4px 0; background: var(--vscode-menu-separatorBackground, var(--vscode-editorWidget-border)); }
+
+.empty-state { padding: 40px 20px; text-align: center; opacity: 0.7; font-size: 13px; }

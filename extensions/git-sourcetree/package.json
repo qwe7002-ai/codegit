@@ -1,0 +1,126 @@
+{
+  "name": "git-sourcetree",
+  "displayName": "Git Source Tree",
+  "description": "A SourceTree-style graphical Git client: commit graph, branches, staging and history.",
+  "version": "1.0.0",
+  "publisher": "vscode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "main": "./out/extension",
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gitSourceTree",
+          "title": "Source Tree",
+          "icon": "resources/source-tree.svg"
+        }
+      ]
+    },
+    "views": {
+      "gitSourceTree": [
+        {
+          "type": "webview",
+          "id": "gitSourceTree.view",
+          "name": "Source Tree",
+          "when": "gitOpenRepositoryCount != 0 || config.git.enabled"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "gitSourceTree.open",
+        "title": "Open Source Tree",
+        "category": "Source Tree",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "gitSourceTree.refresh",
+        "title": "Refresh",
+        "category": "Source Tree",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitSourceTree.fetch",
+        "title": "Fetch",
+        "category": "Source Tree",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "gitSourceTree.pull",
+        "title": "Pull",
+        "category": "Source Tree",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "gitSourceTree.push",
+        "title": "Push",
+        "category": "Source Tree",
+        "icon": "$(arrow-up)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gitSourceTree.fetch",
+          "when": "view == gitSourceTree.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitSourceTree.pull",
+          "when": "view == gitSourceTree.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gitSourceTree.push",
+          "when": "view == gitSourceTree.view",
+          "group": "navigation@3"
+        },
+        {
+          "command": "gitSourceTree.refresh",
+          "when": "view == gitSourceTree.view",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Git Source Tree",
+      "properties": {
+        "gitSourceTree.commitLimit": {
+          "type": "number",
+          "default": 300,
+          "minimum": 20,
+          "maximum": 5000,
+          "description": "Maximum number of commits to load into the history graph."
+        },
+        "gitSourceTree.showRemoteBranches": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include remote-tracking branches when drawing the history graph."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "gulp compile-extension:git-sourcetree",
+    "watch": "gulp watch-extension:git-sourcetree"
+  }
+}

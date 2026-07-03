@@ -1,0 +1,5 @@
+src/**
+tsconfig.json
+out/**/*.map
+extension.webpack.config.js
+**/*.tsbuildinfo

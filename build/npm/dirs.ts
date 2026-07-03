@@ -24,6 +24,7 @@ export const dirs = [
 	'extensions/extension-editing',
 	'extensions/git',
 	'extensions/git-base',
+	'extensions/git-sourcetree',
 	'extensions/github',
 	'extensions/github-authentication',
 	'extensions/grunt',
